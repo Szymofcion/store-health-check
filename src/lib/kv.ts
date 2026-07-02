@@ -50,7 +50,7 @@ export async function getReport(id: string): Promise<Report | null> {
 // Maps a host → report id, so repeat scans of the same store within the
 // cache window reuse the existing report instead of rescanning.
 const hostIndex: Map<string, { id: string; expiresAt: number }> =
-  (g.__sklepcheckHostIndex ??= new Map());
+  (globalScope.__sklepcheckHostIndex ??= new Map());
 
 export async function getReportIdForHost(host: string): Promise<string | null> {
   const hit = hostIndex.get(host);

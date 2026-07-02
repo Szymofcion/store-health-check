@@ -94,7 +94,7 @@ export async function scanPerformance(url: string): Promise<PillarResult> {
   if (cls != null && cls > 0.1) {
     issues.push(
       makeIssue(
-        P,
+        PILLAR,
         cls > 0.25 ? "major" : "minor",
         `Przesuwanie się układu strony (CLS ${cls.toFixed(2)})`,
         "Elementy przeskakują podczas ładowania. Zarezerwuj wymiary obrazów i reklam, aby ustabilizować układ.",
@@ -107,7 +107,7 @@ export async function scanPerformance(url: string): Promise<PillarResult> {
   if (tbt != null && tbt > 300) {
     issues.push(
       makeIssue(
-        P,
+        PILLAR,
         tbt > 600 ? "major" : "minor",
         `Skrypty blokują interaktywność (TBT ${Math.round(tbt)} ms)`,
         "Długie zadania JavaScript blokują reakcję strony. Podziel i odrocz nieistotne skrypty, usuń nieużywany kod.",
@@ -120,7 +120,7 @@ export async function scanPerformance(url: string): Promise<PillarResult> {
   if (bytes != null && bytes > 3_000_000) {
     issues.push(
       makeIssue(
-        P,
+        PILLAR,
         "major",
         `Duża waga strony (${(bytes / 1_000_000).toFixed(1)} MB)`,
         "Strona pobiera dużo danych. Kompresuj obrazy, używaj nowoczesnych formatów i ogranicz nieużywane zasoby.",
@@ -134,7 +134,7 @@ export async function scanPerformance(url: string): Promise<PillarResult> {
   if (renderBlocking > 0) {
     issues.push(
       makeIssue(
-        P,
+        PILLAR,
         "minor",
         `${renderBlocking} zasobów blokujących pierwszy render`,
         "Odrocz lub wczytaj asynchronicznie blokujące skrypty i style (defer/async, critical CSS).",

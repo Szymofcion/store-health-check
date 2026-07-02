@@ -105,7 +105,7 @@ export async function scanSecurity(url: string): Promise<PillarResult> {
     if (mixed) {
       issues.push(
         makeIssue(
-          P,
+          PILLAR,
           "major",
           "Wykryto mixed content (zasoby http:// na stronie https)",
           "Część zasobów ładowana jest przez niezabezpieczone http:// na stronie https. Zmień je na https://, by uniknąć ostrzeżeń i blokad przeglądarki.",

@@ -165,7 +165,7 @@ export async function scanSeo(url: string): Promise<PillarResult> {
     } else {
       issues.push(
         makeIssue(
-          P,
+          PILLAR,
           "minor",
           "Brak pliku robots.txt",
           "Dodaj robots.txt, aby sterować indeksowaniem i wskazać lokalizację mapy strony.",
@@ -178,7 +178,7 @@ export async function scanSeo(url: string): Promise<PillarResult> {
     } else {
       issues.push(
         makeIssue(
-          P,
+          PILLAR,
           "minor",
           "Brak mapy strony (sitemap.xml)",
           "Dodaj sitemap.xml, aby pomóc Google szybciej i pełniej zindeksować podstrony i produkty.",

@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { auth, signIn, signOut } from "@/auth";
 import { Container } from "./ui/Container";
 
 const navLinks = ["Jak to działa", "Co sprawdzamy", "Cennik"];
 
-// Top navigation. "Home" is the landing route.
-export const Nav = () => {
+// Top navigation. Reads the session on the server, so no SessionProvider and
+// no client-side session fetch are needed.
+export const Nav = async () => {
+  const session = await auth();
+
   return (
     <nav className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
       <Container className="flex items-center justify-between py-4">
@@ -27,6 +31,31 @@ export const Nav = () => {
               {label}
             </a>
           ))}
+
+          {session ? (
+            <form
+              action={async () => {
+                "use server";
+                await signOut();
+              }}
+            >
+              <button className="rounded-lg px-3 py-2 text-[13.5px] font-medium text-soft transition hover:bg-bg2 hover:text-ink">
+                Wyloguj
+              </button>
+            </form>
+          ) : (
+            <form
+              action={async () => {
+                "use server";
+                await signIn("github");
+              }}
+            >
+              <button className="rounded-lg px-3 py-2 text-[13.5px] font-medium text-soft transition hover:bg-bg2 hover:text-ink">
+                Zaloguj
+              </button>
+            </form>
+          )}
+
           <Link
             href="/"
             className="rounded-lg bg-ink px-4 py-2 text-[13.5px] font-semibold text-white transition hover:-translate-y-px hover:shadow-card"

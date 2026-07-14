@@ -38,11 +38,13 @@ const fetchReport = async (id: string): Promise<Report> => {
 interface ReportViewProps {
   report: Report;
   scannedAtLabel: string;
+  canUseAi: boolean;
 }
 
 export const ReportView = ({
   report: initialReport,
   scannedAtLabel,
+  canUseAi,
 }: ReportViewProps) => {
   // Seeded with the server-rendered report, so there's no client refetch on
   // load; the query gives us caching + refetch for free.
@@ -69,13 +71,17 @@ export const ReportView = ({
     return counts;
   }, [report]);
 
+  // Keeps each issue's index in report.issues — the AI endpoint looks the issue
+  // up by that index, and filtering/sorting below would otherwise shift it.
   const visibleIssues = useMemo(() => {
-    const matchingIssues =
+    const numbered = report.issues.map((issue, index) => ({ issue, index }));
+    const matching =
       filter === "all"
-        ? report.issues
-        : report.issues.filter((issue) => issue.pillar === filter);
-    return [...matchingIssues].sort(
-      (first, second) => severityRank(first.severity) - severityRank(second.severity),
+        ? numbered
+        : numbered.filter(({ issue }) => issue.pillar === filter);
+    return matching.sort(
+      (first, second) =>
+        severityRank(first.issue.severity) - severityRank(second.issue.severity),
     );
   }, [filter, report]);
 
@@ -217,11 +223,14 @@ export const ReportView = ({
         </div>
 
         <div className="flex flex-col gap-2.5">
-          {visibleIssues.map((issue, index) => (
+          {visibleIssues.map(({ issue, index }) => (
             <IssueRow
               key={index}
               issue={issue}
+              issueIndex={index}
               pillar={PILLAR_BY_ID[issue.pillar]}
+              reportId={report.id}
+              canUseAi={canUseAi}
             />
           ))}
         </div>

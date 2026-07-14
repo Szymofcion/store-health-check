@@ -1,11 +1,11 @@
 import type { PillarResult } from "../types";
-import { fetchPage, fetchWithTimeout, makeIssue, scoreFromIssues } from "./util";
+import type { FetchResult } from "./util";
+import { fetchWithTimeout, makeIssue, scoreFromIssues } from "./util";
 
 const PILLAR = "sec" as const;
 
 // P4 · Bezpieczeństwo (weight 20%) — analyse HTTP response headers + transport.
-export async function scanSecurity(url: string): Promise<PillarResult> {
-  const page = await fetchPage(url);
+export async function scanSecurity(page: FetchResult): Promise<PillarResult> {
   const headers = page.headers;
   const issues = [];
   const positives: string[] = [];

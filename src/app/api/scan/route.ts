@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { normalizeUrl } from "@/lib/url";
 import { buildReport } from "@/lib/report";
+import { SiteUnreachableError } from "@/lib/scanners/util";
 import { getReportIdForHost, indexHost, setReport } from "@/lib/kv";
 
 // Slow scanners (PageSpeed) can take a while — give the route headroom.
@@ -41,7 +42,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ id: cachedId, cached: true });
   }
 
-  const report = await buildReport(normalized.url);
+  let report;
+  try {
+    report = await buildReport(normalized.url);
+  } catch (caughtError) {
+    if (caughtError instanceof SiteUnreachableError) {
+      return NextResponse.json(
+        {
+          error: `Nie udało się połączyć ze sklepem ${caughtError.host}. Sprawdź, czy adres jest poprawny i czy sklep działa.`,
+        },
+        { status: 400 },
+      );
+    }
+    console.error("[scan] build failed:", caughtError);
+    return NextResponse.json(
+      { error: "Skan nie powiódł się. Spróbuj ponownie za chwilę." },
+      { status: 500 },
+    );
+  }
+
   await setReport(report.id, report);
   await indexHost(normalized.host, report.id);
 

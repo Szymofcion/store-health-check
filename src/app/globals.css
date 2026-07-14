@@ -24,6 +24,9 @@
   --color-poor: #d34843;
   --color-poor-wash: #fbe9e8;
 
+  /* container steps: 640 / 720 / 1024 / 1280 / 1536 */
+  --breakpoint-md: 45rem;
+
   --font-sans: "Inter", sans-serif;
   --font-display: "Bricolage Grotesque", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -33,6 +36,13 @@
   --shadow-pop: 0 18px 50px -16px rgba(24, 26, 31, 0.22);
 
   --animate-fade-in: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tailwind's built-in `container` already sets width:100% + a max-width per
+   breakpoint; this adds the centering and side gutters. */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 20px;
 }
 
 @keyframes fade-in {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Container } from "./ui/Container";
 
 const navLinks = ["Jak to działa", "Co sprawdzamy", "Cennik"];
 
@@ -6,7 +7,7 @@ const navLinks = ["Jak to działa", "Co sprawdzamy", "Cennik"];
 export const Nav = () => {
   return (
     <nav className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-270 items-center justify-between px-5 py-4 sm:px-7">
+      <Container className="flex items-center justify-between py-4">
         <Link
           href="/"
           className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-ink"
@@ -33,7 +34,7 @@ export const Nav = () => {
             Skanuj sklep
           </Link>
         </div>
-      </div>
+      </Container>
     </nav>
   );
 };

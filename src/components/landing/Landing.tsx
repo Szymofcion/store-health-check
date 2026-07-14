@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
 import { PillarPreview } from "./PillarPreview";
 import { UrlForm } from "./UrlForm";
 import { ScanProgress } from "../scanning/ScanProgress";
+import { Container } from "../ui/Container";
 
 // Minimum time the scanning animation stays on screen so it reads as a step,
 // even when the (cached) scan response comes back near-instantly.
@@ -18,17 +20,11 @@ const trustPoints = [
 
 export const Landing = () => {
   const router = useRouter();
-  const [isScanning, setIsScanning] = useState(false);
   const [scanUrl, setScanUrl] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
-  const startScan = async (rawUrl: string) => {
-    setError(null);
-    setScanUrl(rawUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""));
-    setIsScanning(true);
-    const startedAt = Date.now();
-
-    try {
+  const scan = useMutation({
+    mutationFn: async (rawUrl: string): Promise<{ id: string }> => {
+      const startedAt = Date.now();
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -40,29 +36,32 @@ export const Landing = () => {
         throw new Error(data?.error ?? "Nie udało się przeskanować sklepu.");
       }
 
+      // Hold the scanning animation long enough that it reads as a step.
       const elapsed = Date.now() - startedAt;
       if (elapsed < MIN_SCAN_MS) {
-        await new Promise((resolve) => setTimeout(resolve, MIN_SCAN_MS - elapsed));
+        await new Promise((resolve) =>
+          setTimeout(resolve, MIN_SCAN_MS - elapsed),
+        );
       }
-      router.push(`/r/${data.id}`);
-    } catch (caughtError) {
-      setIsScanning(false);
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Nie udało się przeskanować sklepu.",
-      );
-    }
+      return data;
+    },
+    onSuccess: ({ id }) => router.push(`/r/${id}`),
+  });
+
+  const startScan = (rawUrl: string) => {
+    setScanUrl(rawUrl.replace(/^https?:\/\//, "").replace(/\/$/, ""));
+    scan.mutate(rawUrl);
   };
 
-  if (isScanning) {
+  // Stay on the animation through the redirect, so the form doesn't flash back.
+  if (scan.isPending || scan.isSuccess) {
     return <ScanProgress url={scanUrl} />;
   }
 
   return (
     <div className="flex-1">
-      <div className="mx-auto max-w-270 px-5 sm:px-7">
-        <section className="px-0 pt-14 pb-10 text-center sm:pt-18.5">
+      <Container>
+        <section className="pt-14 pb-10 text-center sm:pt-18.5">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cfe6dd] bg-brand-wash px-3.5 py-1.5 text-[12.5px] font-medium text-brand-ink">
             <span className="h-1.75 w-1.75 rounded-full bg-good shadow-[0_0_0_3px_var(--color-good-wash)]" />
             Darmowy audyt · bez logowania
@@ -76,7 +75,11 @@ export const Landing = () => {
             konkretną listą napraw uszeregowaną według priorytetu.
           </p>
 
-          <UrlForm onScan={startScan} error={error} />
+          <UrlForm
+            onScan={startScan}
+            disabled={scan.isPending}
+            error={scan.error?.message ?? null}
+          />
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[12.5px] text-faint">
             {trustPoints.map((point, index) => (
@@ -93,7 +96,7 @@ export const Landing = () => {
         </section>
 
         <PillarPreview />
-      </div>
+      </Container>
     </div>
   );
 };

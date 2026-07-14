@@ -1,12 +1,12 @@
 import * as cheerio from "cheerio";
 import type { PillarResult } from "../types";
-import { fetchPage, fetchWithTimeout, makeIssue, scoreFromIssues } from "./util";
+import type { FetchResult } from "./util";
+import { fetchWithTimeout, makeIssue, scoreFromIssues } from "./util";
 
 const PILLAR = "seo" as const;
 
-// P2 · SEO (weight 25%) — fetch HTML server-side and parse with cheerio.
-export async function scanSeo(url: string): Promise<PillarResult> {
-  const page = await fetchPage(url);
+// P2 · SEO (weight 25%) — parses the already-fetched homepage with cheerio.
+export async function scanSeo(page: FetchResult): Promise<PillarResult> {
   const $ = cheerio.load(page.body);
   const issues = [];
   const positives: string[] = [];

@@ -2,10 +2,12 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import type { PillarId, Report, Severity } from "@/lib/types";
 import { PILLARS, PILLAR_BY_ID } from "@/lib/pillars";
 import { scoreClasses, scoreLabel } from "@/lib/scoring";
 import { btnBrandSm, btnGhost, btnGhostSm } from "../ui/button";
+import { Container } from "../ui/Container";
 import { ScoreRing } from "./ScoreRing";
 import { PillarCard } from "./PillarCard";
 import { IssueRow } from "./IssueRow";
@@ -24,12 +26,32 @@ const verdictHeading = (overall: number): string => {
 const severityRank = (severity: Severity): number =>
   severity === "critical" ? 0 : severity === "major" ? 1 : 2;
 
+const fetchReport = async (id: string): Promise<Report> => {
+  const response = await fetch(`/api/report/${id}`);
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error ?? "Nie udało się pobrać raportu.");
+  }
+  return response.json();
+};
+
 interface ReportViewProps {
   report: Report;
   scannedAtLabel: string;
 }
 
-export const ReportView = ({ report, scannedAtLabel }: ReportViewProps) => {
+export const ReportView = ({
+  report: initialReport,
+  scannedAtLabel,
+}: ReportViewProps) => {
+  // Seeded with the server-rendered report, so there's no client refetch on
+  // load; the query gives us caching + refetch for free.
+  const { data: report } = useQuery({
+    queryKey: ["report", initialReport.id],
+    queryFn: () => fetchReport(initialReport.id),
+    initialData: initialReport,
+  });
+
   const [filter, setFilter] = useState<Filter>("all");
   const [toast, setToast] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -87,7 +109,7 @@ export const ReportView = ({ report, scannedAtLabel }: ReportViewProps) => {
 
   return (
     <div className="flex-1">
-      <div className="mx-auto max-w-270 px-5 pt-7 pb-20 sm:px-7">
+      <Container className="pt-7 pb-20">
         {/* header */}
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4 animate-fade-in">
           <div>
@@ -213,7 +235,7 @@ export const ReportView = ({ report, scannedAtLabel }: ReportViewProps) => {
             ← Skanuj inny sklep
           </Link>
         </div>
-      </div>
+      </Container>
 
       <div
         className={`fixed bottom-6 left-1/2 z-80 flex -translate-x-1/2 items-center gap-2.5 rounded-xl bg-ink px-5 py-3 text-[13.5px] font-medium text-white shadow-pop transition ${

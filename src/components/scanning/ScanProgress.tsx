@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PILLARS } from "@/lib/pillars";
+import { Container } from "../ui/Container";
 
 const STEPS = PILLARS;
 
@@ -25,7 +26,7 @@ export const ScanProgress = ({ url }: { url: string }) => {
   const progressPercent = Math.round(((currentStep + 1) / STEPS.length) * 100);
 
   return (
-    <div className="flex flex-1 items-center justify-center px-5 py-14 sm:px-7">
+    <Container className="flex flex-1 items-center justify-center py-14">
       <div className="w-full max-w-135 text-center">
         <div className="inline-flex items-center gap-2.5 rounded-full border border-[#cfe6dd] bg-brand-wash px-4.5 py-1.5 font-mono text-sm text-brand-ink">
           <span className="h-3.25 w-3.25 animate-spin rounded-full border-2 border-brand border-r-transparent" />
@@ -85,6 +86,6 @@ export const ScanProgress = ({ url }: { url: string }) => {
           })}
         </div>
       </div>
-    </div>
+    </Container>
   );
 };

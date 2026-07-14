@@ -12,6 +12,19 @@ export interface FetchResult {
   finalUrl: string;
 }
 
+// Thrown when the store's homepage can't be fetched at all — wrong domain, DNS
+// failure, refused connection or timeout. There is no real report to build in
+// that case, so the scan fails loudly instead of inventing fallback scores.
+export class SiteUnreachableError extends Error {
+  constructor(
+    public readonly host: string,
+    options?: { cause?: unknown },
+  ) {
+    super(`Nie udało się połączyć z ${host}`, options);
+    this.name = "SiteUnreachableError";
+  }
+}
+
 // fetch with an AbortController timeout so one slow target can't hang a scan.
 export async function fetchWithTimeout(
   url: string,

@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import type { PillarResult } from "../types";
-import { fetchPage, makeIssue, scoreFromIssues } from "./util";
+import type { FetchResult } from "./util";
+import { makeIssue, scoreFromIssues } from "./util";
 
 const PILLAR = "gdpr" as const;
 
@@ -25,8 +26,7 @@ const CMPS: { match: RegExp; name: string }[] = [
 ];
 
 // P3 · RODO/Cookies (weight 20%) — heuristic (no headless browser in MVP).
-export async function scanGdpr(url: string): Promise<PillarResult> {
-  const page = await fetchPage(url);
+export async function scanGdpr(page: FetchResult): Promise<PillarResult> {
   const html = page.body;
   const $ = cheerio.load(html);
   const issues = [];
